@@ -23,7 +23,7 @@ jobs:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     with:
-      node-version: '24.x'
+      node-version: '26.x'
       npm-registry-url: 'https://npm.pkg.github.com'
 
   # Required by the ruleset. `build-gate` already tests Dependabot PRs. This check
