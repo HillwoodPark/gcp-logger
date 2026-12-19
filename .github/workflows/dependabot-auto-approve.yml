@@ -1,8 +1,9 @@
 name: Dependabot Auto-merge
 on:
+  # No base filter: `dependabot-gate` is a required check, so it must also report on
+  # a stacked PR that GitHub later retargets to main. Retargeting fires `edited`,
+  # which the default trigger types don't include.
   pull_request:
-    branches:
-      - 'main'
 
 permissions:
   pull-requests: write
@@ -17,10 +18,30 @@ jobs:
       contents: write
       actions: read
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    uses: HillwoodPark/shared-github-workflows/.github/workflows/dependabot-auto-approve.yml@0e1a1d79d5304c1ddc79d56c749a46ab9eea2e30
+    uses: HillwoodPark/shared-github-workflows/.github/workflows/dependabot-auto-approve.yml@a2c47e4f6adae967fd706a86c11c108a869e7712
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     with:
       node-version: '24.x'
       npm-registry-url: 'https://npm.pkg.github.com'
+
+  # Required by the ruleset. `build-gate` already tests Dependabot PRs. This check
+  # can't finish before the merge step does, so GitHub always has something to wait for
+  # and accepts the auto-merge request (HillwoodPark/shared-github-workflows#65).
+  # On other PRs it skips.
+  dependabot-gate:
+    needs: [dependabot-auto-merge]
+    # always() matters: without it a failed build would skip this job, which would
+    # count as passed.
+    if: always() && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require the shared workflow's build
+        env:
+          BUILD_PASSED: ${{ needs.dependabot-auto-merge.outputs.build-passed }}
+        run: |
+          echo "build-passed: '$BUILD_PASSED'"
+          [ "$BUILD_PASSED" = "true" ]
