@@ -18,7 +18,7 @@ jobs:
       contents: write
       actions: read
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    uses: HillwoodPark/shared-github-workflows/.github/workflows/dependabot-auto-approve.yml@5f37b3c34b575e0b5370605b6117d50c50e2876f
+    uses: HillwoodPark/shared-github-workflows/.github/workflows/dependabot-auto-approve.yml@7d85882eacda1fdd769a7ad31ad0a23c241857c4
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
